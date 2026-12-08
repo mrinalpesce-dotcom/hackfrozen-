@@ -2,3 +2,7 @@
 node_modules/
 .netlify/
 hackfrozen-/
+document-work/.venv/
+document-work/.env
+document-work/**/__pycache__/
+document-work/__pycache__/

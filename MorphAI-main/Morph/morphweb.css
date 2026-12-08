@@ -381,7 +381,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    flex-shrink: 0;
+    flex-wrap: wrap;
 }
 
 .mw-back-link {
@@ -638,8 +638,15 @@
 }
 
 @keyframes mwFrameBluePulse {
-    0%, 100% { box-shadow: inset 0 0 0 2px rgba(56, 189, 248, 0.55); }
-    50% { box-shadow: inset 0 0 0 3px rgba(37, 99, 235, 0.9); }
+
+    0%,
+    100% {
+        box-shadow: inset 0 0 0 2px rgba(56, 189, 248, 0.55);
+    }
+
+    50% {
+        box-shadow: inset 0 0 0 3px rgba(37, 99, 235, 0.9);
+    }
 }
 
 .mw-iframe-wrap.is-screening {
@@ -761,7 +768,9 @@
 }
 
 @keyframes mwSpin {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 /* =========================
@@ -957,7 +966,7 @@
     color: rgba(255, 255, 255, 0.7);
 }
 
-.mw-msg-body p + p {
+.mw-msg-body p+p {
     margin-top: 6px;
 }
 

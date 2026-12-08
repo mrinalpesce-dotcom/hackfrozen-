@@ -1,15 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MorphWeb | AI-Powered Government Website Navigation Platform</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="morphweb.css">
-</head>
-<body class="morphweb-body">
 
-    <!-- ==========================================
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>MorphWeb | AI-Powered Government Website Navigation Platform</title>
+        <link rel="stylesheet" href="style.css">
+        <link rel="stylesheet" href="morphweb.css">
+    </head>
+
+    <body class="morphweb-body">
+
+        <!-- ==========================================
          STAGE 1: MORPHWEB HOMEPAGE & SMART SEARCH
     =========================================== -->
     <div id="homeView" class="mw-home">
@@ -18,6 +20,8 @@
                 <a href="index.html" class="mw-back-link">← Morph AI</a>
                 <span class="mw-logo-mark">◎</span>
                 <strong class="mw-brand-title">MorphWeb</strong>
+                <a href="/MorphDocs/" class="mw-back-link">▤ MorphDocs</a>
+                <a href="/document-work/" class="mw-back-link">✦ Document Hub</a>
             </div>
             <div class="mw-header-actions">
                 <span class="mw-independent-pill">Independent Citizen Assistant · Not an Official Govt Site</span>
@@ -25,78 +29,81 @@
             </div>
         </header>
 
-        <main class="mw-home-main">
-            <section class="mw-hero">
-                <span class="mw-hero-badge">✦ AI BROWSER COMPANION FOR PUBLIC SERVICES</span>
-                <h1>Navigate any government website, <span>step by step.</span></h1>
-                <p>Search for a government service, open the official portal inside MorphWeb, and get live arrow guidance, plain-language explanations, document checklists, and instant error help.</p>
+            <main class="mw-home-main">
+                <section class="mw-hero">
+                    <span class="mw-hero-badge">✦ AI BROWSER COMPANION FOR PUBLIC SERVICES</span>
+                    <h1>Navigate any government website, <span>step by step.</span></h1>
+                    <p>Search for a government service, open the official portal inside MorphWeb, and get live arrow
+                        guidance, plain-language explanations, document checklists, and instant error help.</p>
 
-                <form class="mw-home-search" id="homeSearchForm" role="search">
-                    <span class="mw-search-badge">G</span>
-                    <input
-                        type="search"
-                        id="homeSearchInput"
-                        placeholder="Search e.g. 'Apply for a passport', 'EPFO balance', 'DigiLocker', or paste URL..."
-                        autocomplete="off"
-                        aria-label="Search government services on Google"
-                    >
-                    <button type="submit" class="mw-btn mw-btn-primary">Search Google</button>
-                    <button type="button" class="mw-btn mw-btn-outline" id="homeGoogleFallbackBtn">Google ↗</button>
-                </form>
+                    <form class="mw-home-search" id="homeSearchForm" role="search">
+                        <span class="mw-search-badge">G</span>
+                        <input type="search" id="homeSearchInput"
+                            placeholder="Search e.g. 'Apply for a passport', 'EPFO balance', 'DigiLocker', or paste URL..."
+                            autocomplete="off" aria-label="Search government services on Google">
+                        <button type="submit" class="mw-btn mw-btn-primary">Search Google</button>
+                        <button type="button" class="mw-btn mw-btn-outline" id="homeGoogleFallbackBtn">Google ↗</button>
+                    </form>
 
-                <!-- Search Results Area -->
-                <div class="mw-home-results" id="homeResultsBox" hidden>
-                    <div class="mw-home-results-head">
-                        <strong id="homeResultsTitle">Search Results</strong>
-                        <div>
-                            <a id="homeResultsGoogleLink" href="https://www.google.com" target="_blank" rel="noopener noreferrer" class="mw-link-btn">Open full Google results ↗</a>
-                            <button type="button" class="mw-tool-btn" id="clearHomeResultsBtn">Clear</button>
+                    <!-- Search Results Area -->
+                    <div class="mw-home-results" id="homeResultsBox" hidden>
+                        <div class="mw-home-results-head">
+                            <strong id="homeResultsTitle">Search Results</strong>
+                            <div>
+                                <a id="homeResultsGoogleLink" href="https://www.google.com" target="_blank"
+                                    rel="noopener noreferrer" class="mw-link-btn">Open full Google results ↗</a>
+                                <button type="button" class="mw-tool-btn" id="clearHomeResultsBtn">Clear</button>
+                            </div>
                         </div>
+                        <div class="mw-home-results-grid" id="homeResultsGrid"></div>
                     </div>
-                    <div class="mw-home-results-grid" id="homeResultsGrid"></div>
-                </div>
-            </section>
+                </section>
 
-            <!-- Recently Accessed Websites -->
-            <section class="mw-home-section" id="recentSection" hidden>
-                <div class="mw-section-head">
-                    <h2>Recently Accessed Portals</h2>
-                    <button type="button" class="mw-tool-btn" id="clearRecentBtn">Clear History</button>
-                </div>
-                <div class="mw-card-grid" id="recentGrid"></div>
-            </section>
+                <!-- Recently Accessed Websites -->
+                <section class="mw-home-section" id="recentSection" hidden>
+                    <div class="mw-section-head">
+                        <h2>Recently Accessed Portals</h2>
+                        <button type="button" class="mw-tool-btn" id="clearRecentBtn">Clear History</button>
+                    </div>
+                    <div class="mw-card-grid" id="recentGrid"></div>
+                </section>
 
-            <!-- Popular Government Services -->
-            <section class="mw-home-section">
-                <div class="mw-section-head">
-                    <h2>Popular Government Services &amp; Test Portals</h2>
-                    <span class="mw-section-sub">Official domains are clearly badged; verify third-party links before sharing personal data.</span>
-                </div>
-                <div class="mw-card-grid" id="popularServicesGrid"></div>
-            </section>
+                <!-- Popular Government Services -->
+                <section class="mw-home-section">
+                    <div class="mw-section-head">
+                        <h2>Popular Government Services &amp; Test Portals</h2>
+                        <span class="mw-section-sub">Official domains are clearly badged; verify third-party links
+                            before sharing personal data.</span>
+                    </div>
+                    <div class="mw-card-grid" id="popularServicesGrid"></div>
+                </section>
 
-            <!-- How MorphWeb Works -->
-            <section class="mw-home-section mw-how-grid">
-                <article class="mw-how-card">
-                    <span class="mw-how-num">01</span>
-                    <h3>Search &amp; Verify</h3>
-                    <p>Search with Google integration. MorphWeb prioritizes and badges official <code>.gov.in</code>, <code>.nic.in</code>, and <code>.gov</code> domains.</p>
-                </article>
-                <article class="mw-how-card">
-                    <span class="mw-how-num">02</span>
-                    <h3>Live Screen &amp; Understand</h3>
-                    <p>MorphWeb reads visible headings, form fields, buttons, and errors—never storing passwords, OTPs, or sensitive IDs.</p>
-                </article>
-                <article class="mw-how-card">
-                    <span class="mw-how-num">03</span>
-                    <h3>Arrow Guidance &amp; Error Help</h3>
-                    <p>Blue animated arrows point to the next action while the AI copilot stays beside you and troubleshoots validation errors live.</p>
-                </article>
-            </section>
-        </main>
-    </div>
+                <!-- How MorphWeb Works -->
+                <section class="mw-home-section mw-how-grid">
+                    <article class="mw-how-card">
+                        <span class="mw-how-num">01</span>
+                        <h3>Search &amp; Verify</h3>
+                        <p>Search with Google integration. MorphWeb prioritizes and badges official
+                            <code>.gov.in</code>, <code>.nic.in</code>, and <code>.gov</code> domains.
+                        </p>
+                    </article>
+                    <article class="mw-how-card">
+                        <span class="mw-how-num">02</span>
+                        <h3>Live Screen &amp; Understand</h3>
+                        <p>MorphWeb reads visible headings, form fields, buttons, and errors—never storing passwords,
+                            OTPs, or sensitive IDs.</p>
+                    </article>
+                    <article class="mw-how-card">
+                        <span class="mw-how-num">03</span>
+                        <h3>Arrow Guidance &amp; Error Help</h3>
+                        <p>Blue animated arrows point to the next action while the AI copilot stays beside you and
+                            troubleshoots validation errors live.</p>
+                    </article>
+                </section>
+            </main>
+        </div>
 
-    <!-- ==========================================
+        <!-- ==========================================
          STAGE 2: LIVE 75% / 25% WORKSPACE
     =========================================== -->
     <div id="workspaceView" class="mw-workspace-shell" hidden>
@@ -104,207 +111,236 @@
             <div class="mw-brand-group">
                 <button type="button" class="mw-back-link" id="backToHomeBtn">← MorphWeb Home</button>
                 <strong class="mw-brand-title">MorphWeb</strong>
+                <a href="/MorphDocs/" class="mw-back-link">▤ MorphDocs</a>
             </div>
 
-            <div class="mw-search-wrap">
-                <form class="mw-search-form" id="searchForm" role="search">
-                    <span class="mw-search-badge" title="Google Search">G</span>
-                    <input
-                        type="search"
-                        id="searchInput"
-                        class="mw-search-input"
-                        placeholder="Search Google or enter website URL..."
-                        autocomplete="off"
-                    >
-                    <button type="submit" class="mw-btn mw-btn-primary">Search</button>
-                </form>
-
-                <div class="mw-popover" id="searchPopover" hidden>
-                    <div class="mw-popover-head">
-                        <span id="resultsTitle">Google Search</span>
-                        <div class="mw-popover-actions">
-                            <a id="resultsGoogleLink" href="https://www.google.com" target="_blank" rel="noopener noreferrer" class="mw-link-btn">Open Google ↗</a>
-                            <button type="button" class="mw-icon-close" id="closeResultsBtn" aria-label="Close">✕</button>
-                        </div>
-                    </div>
-                    <div class="mw-results-list" id="resultsGrid"></div>
-                </div>
-            </div>
-
-            <div class="mw-header-actions">
-                <button type="button" class="mw-shield-btn" id="privacyShieldBtn" aria-pressed="true" title="Redacts PII before AI calls &amp; protects sensitive fields">
-                    🔒 <span>Shield On</span>
-                </button>
-                <button type="button" class="mw-tool-btn" id="toggleCopilotBtn" title="Collapse or expand Copilot">Collapse AI</button>
-                <button type="button" class="mw-icon-btn" id="openSettingsBtn" title="Settings" aria-label="Open Settings">⚙</button>
-            </div>
-        </header>
-
-        <main class="mw-workspace" id="workspaceGrid">
-            <!-- A. Website Viewing Area (~75%) -->
-            <section class="mw-preview-pane" aria-label="Website viewing area">
-                <div class="mw-browser-bar">
-                    <div class="mw-url-pill">
-                        <span class="mw-trust-pill" id="trustBadge">Test Portal</span>
-                        <span id="currentUrlLabel">Loading...</span>
-                    </div>
-
-                    <div class="mw-preview-actions">
-                        <button type="button" class="mw-tool-btn mw-live-btn" id="liveScreenBtn" aria-pressed="true">● Live Screen</button>
-                        <button type="button" class="mw-tool-btn" id="pickElementBtn" aria-pressed="false" title="Click any element on the page and ask 'What is this?'">🎯 What is this?</button>
-                        <div class="mw-sections-menu-wrap">
-                            <button type="button" class="mw-tool-btn" id="sectionsMenuBtn" aria-expanded="false">Sections (<span id="sectionCount">0</span>) ▾</button>
-                            <div class="mw-sections-dropdown" id="sectionsDropdown" hidden></div>
-                        </div>
-                        <button type="button" class="mw-tool-btn" id="readingModeBtn" aria-pressed="false">Focus</button>
-                        <button type="button" class="mw-tool-btn mw-clear-btn" id="clearHighlightBtn" hidden>Clear</button>
-                        <a id="openExternalBtn" href="/samples/passport-portal/index.html" target="_blank" rel="noopener noreferrer" class="mw-tool-link">Open Tab ↗</a>
-                    </div>
-                </div>
-
-                <div class="mw-iframe-wrap is-screening" id="iframeWrap">
-                    <div class="mw-loading-overlay" id="previewLoader" hidden>
-                        <div class="mw-spinner"></div>
-                        <span id="loaderStatusText">Connecting...</span>
-                    </div>
-                    <div class="mw-tab-mode-panel" id="tabModePanel" hidden>
-                        <div class="mw-tab-mode-card">
-                            <span class="mw-mode-badge" id="tabModeBadge">MODE B · LIVE CHROME TAB</span>
-                            <h3 id="tabModeHeading">Live Chrome Tab Assistance</h3>
-                            <p id="tabModeDesc">This official website restricts embedded previews. MorphWeb connects to it in a live Chrome tab using the MorphWeb Extension—respecting all portal security rules.</p>
-                            <div class="mw-tab-meta-box">
-                                <div><strong>Target URL:</strong> <span id="tabModeUrl">—</span></div>
-                                <div><strong>Connection:</strong> <span id="tabModeConn">Reconnecting...</span></div>
-                                <div><strong>Live Context:</strong> <span id="tabModeStats">Waiting for tab scan</span></div>
-                            </div>
-                            <div class="mw-tab-mode-actions">
-                                <a id="tabModeOpenBtn" href="#" target="_blank" rel="noopener noreferrer" class="mw-btn mw-btn-primary">Open Official Portal in Tab ↗</a>
-                                <button type="button" class="mw-btn mw-btn-outline" id="tabModeRescanBtn">↻ Rescan Active Tab</button>
-                                <button type="button" class="mw-btn mw-btn-outline" id="tabModeRetryEmbedBtn">Try Embedded Mode</button>
-                            </div>
-                            <div class="mw-ext-help" id="extInstallHelp">
-                                <strong>Connect Chrome Extension:</strong> Open <code>chrome://extensions</code> → enable <strong>Developer mode</strong> → <strong>Load unpacked</strong> → select <code>e:\MorphAI-main\extension</code>, then reload the government tab.
-                            </div>
-                        </div>
-                    </div>
-                    <iframe
-                        id="previewFrame"
-                        title="MorphWeb Live Website"
-                        src="about:blank"
-                        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads allow-popups-to-escape-sandbox"
-                    ></iframe>
-                </div>
-            </section>
-
-            <!-- Draggable Splitter -->
-            <div class="mw-resizer" id="workspaceResizer" role="separator" aria-orientation="vertical" title="Drag to resize Copilot"></div>
-
-            <!-- B. Fixed AI Copilot Panel (~25%) -->
-            <aside class="mw-chat-pane" id="copilotPane" aria-label="MorphWeb AI Copilot">
-                <div class="mw-chat-header">
-                    <div class="mw-chat-title">
-                        <span class="mw-spark-badge">✦</span>
-                        <div>
-                            <h2>MorphWeb AI</h2>
-                            <span class="mw-status-badge" id="aiStatusLabel">Demo Fallback</span>
-                        </div>
-                    </div>
-                    <div class="mw-chat-hdr-btns">
-                        <select id="copilotLanguageSelect" class="mw-mini-select" aria-label="Assistant language">
-                            <option value="English">English</option>
-                            <option value="Hindi">हिन्दी (Hindi)</option>
-                            <option value="Kannada">ಕನ್ನಡ (Kannada)</option>
-                            <option value="Tamil">தமிழ் (Tamil)</option>
-                        </select>
-                        <button type="button" class="mw-tool-btn" id="voiceOutToggle" aria-pressed="false" title="Read responses aloud">🔊</button>
-                        <button type="button" class="mw-tool-btn" id="resetChatBtn" title="Reset conversation &amp; task">New</button>
-                    </div>
-                </div>
-
-                <!-- Live Status & Task Memory Card -->
-                <div class="mw-task-card" id="taskCard">
-                    <div class="mw-task-row">
-                        <span class="mw-task-label" id="portalBadgeLabel">PORTAL: UNLISTED</span>
-                        <span class="mw-live-indicator" id="liveActivityLabel">Disconnected</span>
-                    </div>
-                    <strong class="mw-task-name" id="currentTaskName">Ready to assist</strong>
-                    <div class="mw-task-row" style="font-weight:normal;">
-                        <span id="contextSourceBadge">Context: Waiting for page</span>
-                        <span id="lastVerifiedBadge"></span>
-                    </div>
-
-                    <div id="walkthroughControlBar" hidden>
-                        <div class="mw-progress-row">
-                            <span id="progressStepText">Step 1 of 1</span>
-                            <div class="mw-progress-track"><div class="mw-progress-fill" id="progressFill"></div></div>
-                        </div>
-                        <div class="mw-walk-actions">
-                            <button type="button" class="mw-mini-btn" id="prevStepBtn">← Prev</button>
-                            <button type="button" class="mw-mini-btn mw-mini-primary" id="nextStepBtn">Next Step →</button>
-                            <button type="button" class="mw-mini-btn" id="pauseGuideBtn">⏸ Pause</button>
-                            <button type="button" class="mw-mini-btn" id="skipStepBtn">Skip</button>
-                            <button type="button" class="mw-mini-btn" id="repeatStepBtn">↻ Repeat</button>
-                            <button type="button" class="mw-mini-btn" id="endWalkthroughBtn">✕ End</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Conversation Stream -->
-                <div class="mw-chat-messages" id="chatMessages"></div>
-
-                <!-- Composer & Quick Tools -->
-                <div class="mw-chat-composer">
-                    <div class="mw-action-bar">
-                        <button type="button" class="mw-action-pill" data-mode="explain_page" data-prompt="Explain what this page is for, its sections, and possible next steps.">📄 Explain Page</button>
-                        <button type="button" class="mw-action-pill" data-mode="simplify_page" data-prompt="Simplify the instructions on this page into easy language.">✨ Simplify</button>
-                        <button type="button" class="mw-action-pill" data-mode="checklist" data-prompt="Create a required and optional document checklist for this service.">☑ Checklist</button>
-                        <button type="button" class="mw-action-pill" data-mode="walkthrough" data-prompt="Guide me step by step through this page.">➜ Guide Me</button>
-                    </div>
-
-                    <form class="mw-chat-input-area" id="chatForm">
-                        <button type="button" class="mw-mic-btn" id="voiceInputBtn" title="Speak your question" aria-label="Voice input">🎤</button>
-                        <textarea
-                            id="chatInput"
-                            rows="2"
-                            placeholder="Ask a question, describe an error, or tell me your goal..."
-                            aria-label="Ask MorphWeb AI"
-                        ></textarea>
-                        <button type="submit" class="mw-send-btn" id="chatSendBtn" aria-label="Send">↑</button>
+                <div class="mw-search-wrap">
+                    <form class="mw-search-form" id="searchForm" role="search">
+                        <span class="mw-search-badge" title="Google Search">G</span>
+                        <input type="search" id="searchInput" class="mw-search-input"
+                            placeholder="Search Google or enter website URL..." autocomplete="off">
+                        <button type="submit" class="mw-btn mw-btn-primary">Search</button>
                     </form>
-                </div>
-            </aside>
-        </main>
-    </div>
 
-    <!-- Provider Status & Privacy Modal (No API Keys Stored in Browser) -->
-    <div class="mw-modal-backdrop" id="settingsModal" hidden>
-        <div class="mw-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-            <div class="mw-modal-header">
-                <div>
-                    <h2 id="settingsTitle">AI Provider &amp; Security Status</h2>
-                    <small class="mw-enc-note">🔒 API keys are kept strictly on the backend server (.env), never in browser storage.</small>
+                    <div class="mw-popover" id="searchPopover" hidden>
+                        <div class="mw-popover-head">
+                            <span id="resultsTitle">Google Search</span>
+                            <div class="mw-popover-actions">
+                                <a id="resultsGoogleLink" href="https://www.google.com" target="_blank"
+                                    rel="noopener noreferrer" class="mw-link-btn">Open Google ↗</a>
+                                <button type="button" class="mw-icon-close" id="closeResultsBtn"
+                                    aria-label="Close">✕</button>
+                            </div>
+                        </div>
+                        <div class="mw-results-list" id="resultsGrid"></div>
+                    </div>
                 </div>
-                <button type="button" class="mw-icon-close" id="closeSettingsBtn" aria-label="Close">✕</button>
-            </div>
 
-            <div class="mw-settings-form">
-                <div class="mw-tab-meta-box">
-                    <div><strong>Primary AI Provider:</strong> <span id="modalProviderName">Google Gemini</span></div>
-                    <div><strong>Model:</strong> <span id="modalModelName">gemini-3.5-flash-lite</span></div>
-                    <div><strong>Connection Status:</strong> <span id="modalProviderStatus">Checking...</span></div>
-                    <div><strong>Google Official Search (CSE):</strong> <span id="modalGoogleCseStatus">Checking...</span></div>
-                    <div><strong>Token Usage (Session):</strong> <span id="modalUsageStats">0 requests</span></div>
+                <div class="mw-header-actions">
+                    <button type="button" class="mw-shield-btn" id="privacyShieldBtn" aria-pressed="true"
+                        title="Redacts PII before AI calls &amp; protects sensitive fields">
+                        🔒 <span>Shield On</span>
+                    </button>
+                    <button type="button" class="mw-tool-btn" id="toggleCopilotBtn"
+                        title="Collapse or expand Copilot">Collapse AI</button>
+                    <button type="button" class="mw-icon-btn" id="openSettingsBtn" title="Settings"
+                        aria-label="Open Settings">⚙</button>
                 </div>
-                <div class="mw-ext-help" id="modalEnvHelp">
-                    To connect Gemini on the backend, create <code>e:\MorphAI-main\.env</code> with <code>GEMINI_API_KEY=your_key</code> and restart <code>npm run dev</code>.
+            </header>
+
+            <main class="mw-workspace" id="workspaceGrid">
+                <!-- A. Website Viewing Area (~75%) -->
+                <section class="mw-preview-pane" aria-label="Website viewing area">
+                    <div class="mw-browser-bar">
+                        <div class="mw-url-pill">
+                            <span class="mw-trust-pill" id="trustBadge">Test Portal</span>
+                            <span id="currentUrlLabel">Loading...</span>
+                        </div>
+
+                        <div class="mw-preview-actions">
+                            <button type="button" class="mw-tool-btn mw-live-btn" id="liveScreenBtn"
+                                aria-pressed="true">● Live Screen</button>
+                            <button type="button" class="mw-tool-btn" id="pickElementBtn" aria-pressed="false"
+                                title="Click any element on the page and ask 'What is this?'">🎯 What is this?</button>
+                            <div class="mw-sections-menu-wrap">
+                                <button type="button" class="mw-tool-btn" id="sectionsMenuBtn"
+                                    aria-expanded="false">Sections (<span id="sectionCount">0</span>) ▾</button>
+                                <div class="mw-sections-dropdown" id="sectionsDropdown" hidden></div>
+                            </div>
+                            <button type="button" class="mw-tool-btn" id="readingModeBtn"
+                                aria-pressed="false">Focus</button>
+                            <button type="button" class="mw-tool-btn mw-clear-btn" id="clearHighlightBtn"
+                                hidden>Clear</button>
+                            <a id="openExternalBtn" href="/samples/passport-portal/index.html" target="_blank"
+                                rel="noopener noreferrer" class="mw-tool-link">Open Tab ↗</a>
+                        </div>
+                    </div>
+
+                    <div class="mw-iframe-wrap is-screening" id="iframeWrap">
+                        <div class="mw-loading-overlay" id="previewLoader" hidden>
+                            <div class="mw-spinner"></div>
+                            <span id="loaderStatusText">Connecting...</span>
+                        </div>
+                        <div class="mw-tab-mode-panel" id="tabModePanel" hidden>
+                            <div class="mw-tab-mode-card">
+                                <span class="mw-mode-badge" id="tabModeBadge">MODE B · LIVE CHROME TAB</span>
+                                <h3 id="tabModeHeading">Live Chrome Tab Assistance</h3>
+                                <p id="tabModeDesc">This official website restricts embedded previews. MorphWeb connects
+                                    to it in a live Chrome tab using the MorphWeb Extension—respecting all portal
+                                    security rules.</p>
+                                <div class="mw-tab-meta-box">
+                                    <div><strong>Target URL:</strong> <span id="tabModeUrl">—</span></div>
+                                    <div><strong>Connection:</strong> <span id="tabModeConn">Reconnecting...</span>
+                                    </div>
+                                    <div><strong>Live Context:</strong> <span id="tabModeStats">Waiting for tab
+                                            scan</span></div>
+                                </div>
+                                <div class="mw-tab-mode-actions">
+                                    <a id="tabModeOpenBtn" href="#" target="_blank" rel="noopener noreferrer"
+                                        class="mw-btn mw-btn-primary">Open Official Portal in Tab ↗</a>
+                                    <button type="button" class="mw-btn mw-btn-outline" id="tabModeRescanBtn">↻ Rescan
+                                        Active Tab</button>
+                                    <button type="button" class="mw-btn mw-btn-outline" id="tabModeRetryEmbedBtn">Try
+                                        Embedded Mode</button>
+                                </div>
+                                <div class="mw-ext-help" id="extInstallHelp">
+                                    <strong>Connect Chrome Extension:</strong> Open <code>chrome://extensions</code> →
+                                    enable <strong>Developer mode</strong> → <strong>Load unpacked</strong> → select
+                                    <code>e:\MorphAI-main\extension</code>, then reload the government tab.
+                                </div>
+                            </div>
+                        </div>
+                        <iframe id="previewFrame" title="MorphWeb Live Website" src="about:blank"
+                            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads allow-popups-to-escape-sandbox"></iframe>
+                    </div>
+                </section>
+
+                <!-- Draggable Splitter -->
+                <div class="mw-resizer" id="workspaceResizer" role="separator" aria-orientation="vertical"
+                    title="Drag to resize Copilot"></div>
+
+                <!-- B. Fixed AI Copilot Panel (~25%) -->
+                <aside class="mw-chat-pane" id="copilotPane" aria-label="MorphWeb AI Copilot">
+                    <div class="mw-chat-header">
+                        <div class="mw-chat-title">
+                            <span class="mw-spark-badge">✦</span>
+                            <div>
+                                <h2>MorphWeb AI</h2>
+                                <span class="mw-status-badge" id="aiStatusLabel">Demo Fallback</span>
+                            </div>
+                        </div>
+                        <div class="mw-chat-hdr-btns">
+                            <select id="copilotLanguageSelect" class="mw-mini-select" aria-label="Assistant language">
+                                <option value="English">English</option>
+                                <option value="Hindi">हिन्दी (Hindi)</option>
+                                <option value="Kannada">ಕನ್ನಡ (Kannada)</option>
+                                <option value="Tamil">தமிழ் (Tamil)</option>
+                            </select>
+                            <button type="button" class="mw-tool-btn" id="voiceOutToggle" aria-pressed="false"
+                                title="Read responses aloud">🔊</button>
+                            <button type="button" class="mw-tool-btn" id="resetChatBtn"
+                                title="Reset conversation &amp; task">New</button>
+                        </div>
+                    </div>
+
+                    <!-- Live Status & Task Memory Card -->
+                    <div class="mw-task-card" id="taskCard">
+                        <div class="mw-task-row">
+                            <span class="mw-task-label" id="portalBadgeLabel">PORTAL: UNLISTED</span>
+                            <span class="mw-live-indicator" id="liveActivityLabel">Disconnected</span>
+                        </div>
+                        <strong class="mw-task-name" id="currentTaskName">Ready to assist</strong>
+                        <div class="mw-task-row" style="font-weight:normal;">
+                            <span id="contextSourceBadge">Context: Waiting for page</span>
+                            <span id="lastVerifiedBadge"></span>
+                        </div>
+
+                        <div id="walkthroughControlBar" hidden>
+                            <div class="mw-progress-row">
+                                <span id="progressStepText">Step 1 of 1</span>
+                                <div class="mw-progress-track">
+                                    <div class="mw-progress-fill" id="progressFill"></div>
+                                </div>
+                            </div>
+                            <div class="mw-walk-actions">
+                                <button type="button" class="mw-mini-btn" id="prevStepBtn">← Prev</button>
+                                <button type="button" class="mw-mini-btn mw-mini-primary" id="nextStepBtn">Next Step
+                                    →</button>
+                                <button type="button" class="mw-mini-btn" id="pauseGuideBtn">⏸ Pause</button>
+                                <button type="button" class="mw-mini-btn" id="skipStepBtn">Skip</button>
+                                <button type="button" class="mw-mini-btn" id="repeatStepBtn">↻ Repeat</button>
+                                <button type="button" class="mw-mini-btn" id="endWalkthroughBtn">✕ End</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Conversation Stream -->
+                    <div class="mw-chat-messages" id="chatMessages"></div>
+
+                    <!-- Composer & Quick Tools -->
+                    <div class="mw-chat-composer">
+                        <div class="mw-action-bar">
+                            <button type="button" class="mw-action-pill" data-mode="explain_page"
+                                data-prompt="Explain what this page is for, its sections, and possible next steps.">📄
+                                Explain Page</button>
+                            <button type="button" class="mw-action-pill" data-mode="simplify_page"
+                                data-prompt="Simplify the instructions on this page into easy language.">✨
+                                Simplify</button>
+                            <button type="button" class="mw-action-pill" data-mode="checklist"
+                                data-prompt="Create a required and optional document checklist for this service.">☑
+                                Checklist</button>
+                            <button type="button" class="mw-action-pill" data-mode="walkthrough"
+                                data-prompt="Guide me step by step through this page.">➜ Guide Me</button>
+                        </div>
+
+                        <form class="mw-chat-input-area" id="chatForm">
+                            <button type="button" class="mw-mic-btn" id="voiceInputBtn" title="Speak your question"
+                                aria-label="Voice input">🎤</button>
+                            <textarea id="chatInput" rows="2"
+                                placeholder="Ask a question, describe an error, or tell me your goal..."
+                                aria-label="Ask MorphWeb AI"></textarea>
+                            <button type="submit" class="mw-send-btn" id="chatSendBtn" aria-label="Send">↑</button>
+                        </form>
+                    </div>
+                </aside>
+            </main>
+        </div>
+
+        <!-- Provider Status & Privacy Modal (No API Keys Stored in Browser) -->
+        <div class="mw-modal-backdrop" id="settingsModal" hidden>
+            <div class="mw-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+                <div class="mw-modal-header">
+                    <div>
+                        <h2 id="settingsTitle">AI Provider &amp; Security Status</h2>
+                        <small class="mw-enc-note">🔒 API keys are kept strictly on the backend server (.env), never in
+                            browser storage.</small>
+                    </div>
+                    <button type="button" class="mw-icon-close" id="closeSettingsBtn" aria-label="Close">✕</button>
                 </div>
-                <div class="mw-modal-actions">
-                    <button type="button" class="mw-btn mw-btn-primary" id="refreshConfigBtn">↻ Refresh Status</button>
+
+                <div class="mw-settings-form">
+                    <div class="mw-tab-meta-box">
+                        <div><strong>Primary AI Provider:</strong> <span id="modalProviderName">Google Gemini</span>
+                        </div>
+                        <div><strong>Model:</strong> <span id="modalModelName">gemini-3.5-flash-lite</span></div>
+                        <div><strong>Connection Status:</strong> <span id="modalProviderStatus">Checking...</span></div>
+                        <div><strong>Google Official Search (CSE):</strong> <span
+                                id="modalGoogleCseStatus">Checking...</span></div>
+                        <div><strong>Token Usage (Session):</strong> <span id="modalUsageStats">0 requests</span></div>
+                    </div>
+                    <div class="mw-ext-help" id="modalEnvHelp">
+                        To connect Gemini on the backend, create <code>e:\MorphAI-main\.env</code> with
+                        <code>GEMINI_API_KEY=your_key</code> and restart <code>npm run dev</code>.
+                    </div>
+                    <div class="mw-modal-actions">
+                        <button type="button" class="mw-btn mw-btn-primary" id="refreshConfigBtn">↻ Refresh
+                            Status</button>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
 
-    <script src="morphweb.js"></script>
-</body>
+        <script src="morphweb.js"></script>
+    </body>
+
 </html>

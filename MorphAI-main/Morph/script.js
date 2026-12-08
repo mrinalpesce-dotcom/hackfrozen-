@@ -48,17 +48,18 @@ document.addEventListener("keydown", event => {
 
 });
 
-// Open MorphWeb workspace when clicking the MorphWeb card
-const morphWebCard = document.getElementById("morphweb");
-if (morphWebCard && morphWebCard.dataset.href) {
-    morphWebCard.addEventListener("click", event => {
+// Open MorphDocs and MorphWeb workspaces when clicking linked module cards
+document.querySelectorAll(".module-card-link[data-href]").forEach(card => {
+    const href = card.dataset.href;
+    if (!href) return;
+    card.addEventListener("click", event => {
         if (event.target.closest("a")) return;
-        window.location.href = morphWebCard.dataset.href;
+        window.location.href = href;
     });
-    morphWebCard.addEventListener("keydown", event => {
+    card.addEventListener("keydown", event => {
         if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
-            window.location.href = morphWebCard.dataset.href;
+            window.location.href = href;
         }
     });
-}
+});
