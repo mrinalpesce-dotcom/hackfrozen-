@@ -97,20 +97,20 @@ function getBridgeScript(bridgePath) {
   }
 }
 
-function toProxyUrl(rawUrl, baseUrl) {
+function toProxyUrl(rawUrl, baseUrl, proxyOrigin = "") {
   if (!rawUrl || /^(data:|blob:|javascript:|#|mailto:|tel:)/i.test(rawUrl.trim())) return rawUrl;
   try {
     const abs = new URL(rawUrl.trim(), baseUrl).toString();
     if (!/^https?:\/\//i.test(abs)) return rawUrl;
-    return `/api/proxy?url=${encodeURIComponent(abs)}`;
+    return `${proxyOrigin}/api/proxy?url=${encodeURIComponent(abs)}`;
   } catch {
     return rawUrl;
   }
 }
 
-function rewriteCssUrls(cssText, cssBaseUrl) {
+function rewriteCssUrls(cssText, cssBaseUrl, proxyOrigin = "") {
   return cssText.replace(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/gi, (match, quote, rawUrl) => {
-    const rewritten = toProxyUrl(rawUrl, cssBaseUrl);
+    const rewritten = toProxyUrl(rawUrl, cssBaseUrl, proxyOrigin);
     if (rewritten === rawUrl) return match;
     return `url(${quote}${rewritten}${quote})`;
   });
@@ -121,31 +121,88 @@ function buildHeadProxyShim(finalUrl) {
 (function(){
   var BASE = ${JSON.stringify(finalUrl)};
   var ORIGIN = window.location.origin;
+  var PAGE_ORIGIN = "";
+  try {
+    var parsedBase = new URL(BASE);
+    PAGE_ORIGIN = parsedBase.origin;
+    var targetLoc = ORIGIN + parsedBase.pathname + parsedBase.search + parsedBase.hash;
+    if (window.location.href !== targetLoc) {
+      window.history.replaceState(null, "", targetLoc);
+    }
+  } catch (e) {}
   function rewrite(u) {
     try {
       if (typeof u !== "string" || !u || /^(data:|blob:|javascript:)/i.test(u)) return u;
+      if (u.indexOf("/api/proxy?url=") !== -1) {
+        return u.replace(/^https?:\\/\\/(?:localhost|127\\.0\\.0\\.1)(?::\\d+)?/i, ORIGIN);
+      }
       var abs = new URL(u, BASE).toString();
-      if (!/^https?:\\/\\//i.test(abs) || abs.indexOf(ORIGIN) === 0) return u;
-      return ORIGIN + "/api/proxy?url=" + encodeURIComponent(abs);
+      if (!/^https?:\\/\\//i.test(abs) || abs.indexOf(ORIGIN) === 0 || /^https?:\\/\\/(?:localhost|127\\.0\\.0\\.1)(?::\\d+)?\\//i.test(abs)) return u;
+      return ORIGIN + "/api/proxy?url=" + encodeURIComponent(abs) + (PAGE_ORIGIN ? "&origin=" + encodeURIComponent(PAGE_ORIGIN) : "");
     } catch (e) { return u; }
   }
+  function sanitizeHistoryUrl(u) {
+    if (u === undefined || u === null || u === "") return u;
+    try {
+      var parsed = new URL(String(u), BASE);
+      if (parsed.origin === PAGE_ORIGIN || parsed.origin === ORIGIN) {
+        return ORIGIN + parsed.pathname + parsed.search + parsed.hash;
+      }
+    } catch (e) {}
+    return u;
+  }
+  var origPushState = window.history.pushState.bind(window.history);
+  window.history.pushState = function(state, title, url) {
+    return origPushState(state, title, sanitizeHistoryUrl(url));
+  };
+  var origReplaceState = window.history.replaceState.bind(window.history);
+  window.history.replaceState = function(state, title, url) {
+    return origReplaceState(state, title, sanitizeHistoryUrl(url));
+  };
+  function rewriteElUrl(el) {
+    if (!el || el.nodeType !== 1) return;
+    var tag = el.tagName;
+    if (tag === "SCRIPT" || tag === "IMG" || tag === "IFRAME" || tag === "SOURCE") {
+      var s = el.getAttribute("src");
+      if (s) {
+        var rs = rewrite(s);
+        if (rs !== s) el.setAttribute("src", rs);
+      }
+      if (tag === "SCRIPT") el.removeAttribute("integrity");
+    } else if (tag === "LINK") {
+      var h = el.getAttribute("href");
+      if (h) {
+        var rh = rewrite(h);
+        if (rh !== h) el.setAttribute("href", rh);
+      }
+      el.removeAttribute("integrity");
+    }
+  }
+  var origAppend = Node.prototype.appendChild;
+  Node.prototype.appendChild = function(node) {
+    rewriteElUrl(node);
+    return origAppend.call(this, node);
+  };
+  var origInsert = Node.prototype.insertBefore;
+  Node.prototype.insertBefore = function(node, ref) {
+    rewriteElUrl(node);
+    return origInsert.call(this, node, ref);
+  };
   if (window.fetch) {
     var origFetch = window.fetch.bind(window);
     window.fetch = function(input, init) {
-      var method = (init && init.method) || (input && input.method) || "GET";
-      if (String(method).toUpperCase() === "GET") {
-        if (typeof input === "string") input = rewrite(input);
-        else if (input instanceof Request) {
-          var rw = rewrite(input.url);
-          if (rw !== input.url) input = new Request(rw, input);
-        }
+      if (typeof input === "string") {
+        input = rewrite(input);
+      } else if (input instanceof Request) {
+        var rw = rewrite(input.url);
+        if (rw !== input.url) input = new Request(rw, input);
       }
       return origFetch(input, init);
     };
   }
   var origOpen = XMLHttpRequest.prototype.open;
   XMLHttpRequest.prototype.open = function(method, url) {
-    if (String(method || "GET").toUpperCase() === "GET" && typeof url === "string") {
+    if (typeof url === "string") {
       arguments[1] = rewrite(url);
     }
     return origOpen.apply(this, arguments);
@@ -154,17 +211,45 @@ function buildHeadProxyShim(finalUrl) {
 </script>`;
 }
 
-function transformProxiedHtml(html, finalUrl, bridgePath) {
+function transformProxiedHtml(html, finalUrl, bridgePath, proxyOrigin = "") {
   let output = html
     .replace(/<meta[^>]+http-equiv=["']?Content-Security-Policy["']?[^>]*>/gi, "")
     .replace(/<meta[^>]+http-equiv=["']?X-Frame-Options["']?[^>]*>/gi, "");
 
-  // Route external stylesheet links (regardless of attribute order) through /api/proxy so @font-face fonts load same-origin
+  // Route stylesheets, preload assets, scripts, and images through same-origin /api/proxy so Chromium ORB/CORP and <base> resolution never fail
   output = output.replace(/<link\b[^>]*>/gi, (tag) => {
-    if (!/\brel=["']?stylesheet\b/i.test(tag)) return tag;
-    return tag.replace(/\bhref=(["'])([^"']+)\1/i, (_m, quote, href) => {
-      return `href=${quote}${toProxyUrl(href, finalUrl)}${quote}`;
+    if (!/\brel=["']?(?:stylesheet|preload|icon|apple-touch-icon|manifest)\b/i.test(tag)) return tag;
+    let cleaned = tag.replace(/\s+integrity=(["'])[^"']*\1/gi, "").replace(/\s+crossorigin(?:=(["'])[^"']*\1)?/gi, "");
+    return cleaned.replace(/\bhref=(["'])([^"']+)\1/i, (_m, quote, href) => {
+      return `href=${quote}${toProxyUrl(href, finalUrl, proxyOrigin)}${quote}`;
     });
+  });
+
+  output = output.replace(/<script\b([^>]*)>/gi, (tag, attrs) => {
+    if (!/\bsrc=/i.test(attrs)) return tag;
+    let cleaned = tag.replace(/\s+integrity=(["'])[^"']*\1/gi, "").replace(/\s+crossorigin(?:=(["'])[^"']*\1)?/gi, "");
+    return cleaned.replace(/\bsrc=(["'])([^"']+)\1/i, (_m, quote, src) => {
+      return `src=${quote}${toProxyUrl(src, finalUrl, proxyOrigin)}${quote}`;
+    });
+  });
+
+  output = output.replace(/<img\b[^>]*>/gi, (tag) => {
+    let out = tag.replace(/\bsrc=(["'])([^"']+)\1/i, (_m, quote, src) => {
+      return `src=${quote}${toProxyUrl(src, finalUrl, proxyOrigin)}${quote}`;
+    });
+    out = out.replace(/\bsrcset=(["'])([^"']+)\1/i, (_m, quote, srcset) => {
+      const rw = srcset
+        .split(",")
+        .map((part) => {
+          const pieces = part.trim().split(/\s+/);
+          if (!pieces[0]) return part;
+          pieces[0] = toProxyUrl(pieces[0], finalUrl, proxyOrigin);
+          return pieces.join(" ");
+        })
+        .join(", ");
+      return `srcset=${quote}${rw}${quote}`;
+    });
+    return out;
   });
 
   const safeBase = finalUrl.replace(/"/g, "&quot;");
@@ -185,23 +270,37 @@ function transformProxiedHtml(html, finalUrl, bridgePath) {
   return output;
 }
 
-async function fetchWithValidatedRedirects(initialUrl, maxRedirects = 5) {
+async function fetchWithValidatedRedirects(initialUrl, options = {}, maxRedirects = 5) {
+  const method = String(options.method || "GET").toUpperCase();
   let currentUrl = initialUrl;
   for (let i = 0; i <= maxRedirects; i++) {
     const parsed = await assertSafeExternalUrl(currentUrl);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
+    const headers = {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36",
+      Accept: options.acceptHeader || "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+      "Accept-Language": "en-US,en;q=0.9",
+    };
+    if (options.contentTypeHeader && method === "POST") {
+      headers["Content-Type"] = options.contentTypeHeader;
+    }
+    if (method === "POST") {
+      let fwdOrigin = parsed.origin;
+      if (options.pageOrigin) {
+        try { fwdOrigin = new URL(options.pageOrigin).origin; } catch {}
+      }
+      headers.Origin = fwdOrigin;
+      headers.Referer = fwdOrigin + "/";
+    }
     let response;
     try {
       response = await fetch(parsed.toString(), {
-        method: "GET",
+        method,
         redirect: "manual",
         signal: controller.signal,
-        headers: {
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36",
-          Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-          "Accept-Language": "en-US,en;q=0.9",
-        },
+        headers,
+        body: method === "POST" && options.bodyBuffer ? options.bodyBuffer : undefined,
       });
     } finally {
       clearTimeout(timer);
@@ -282,24 +381,38 @@ function buildExtensionFallbackHtml(targetUrl, reason) {
 </html>`;
 }
 
-export async function proxyTargetUrl({ targetUrl, bridgePath, res }) {
+export async function proxyTargetUrl({ targetUrl, bridgePath, res, method = "GET", bodyBuffer = null, contentTypeHeader = "", acceptHeader = "", pageOrigin = "", proxyOrigin = "" }) {
+  const upperMethod = String(method || "GET").toUpperCase();
+  const isHtmlNav = upperMethod === "GET" && (!acceptHeader || acceptHeader.includes("text/html"));
   try {
-    const cachedAsset = assetCache.get(targetUrl);
-    if (cachedAsset && Date.now() - cachedAsset.ts < ASSET_CACHE_TTL_MS) {
-      res.writeHead(cachedAsset.status, {
-        "Content-Type": cachedAsset.contentType,
-        "Cache-Control": "public, max-age=300",
-        "Access-Control-Allow-Origin": "*",
-      });
-      res.end(cachedAsset.buffer);
-      return;
+    if (upperMethod === "GET") {
+      const cachedAsset = assetCache.get(targetUrl);
+      if (cachedAsset && Date.now() - cachedAsset.ts < ASSET_CACHE_TTL_MS) {
+        let cachedBuf = cachedAsset.buffer;
+        if (cachedAsset.contentType.toLowerCase().includes("text/css") && proxyOrigin) {
+          cachedBuf = Buffer.from(rewriteCssUrls(cachedBuf.toString("utf8"), targetUrl, proxyOrigin), "utf8");
+        }
+        res.writeHead(cachedAsset.status, {
+          "Content-Type": cachedAsset.contentType,
+          "Cache-Control": "public, max-age=300",
+          "Access-Control-Allow-Origin": "*",
+        });
+        res.end(cachedBuf);
+        return;
+      }
     }
 
-    const { response, finalUrl } = await fetchWithValidatedRedirects(targetUrl);
+    const { response, finalUrl } = await fetchWithValidatedRedirects(targetUrl, {
+      method: upperMethod,
+      bodyBuffer,
+      contentTypeHeader,
+      acceptHeader,
+      pageOrigin,
+    });
     const contentType = response.headers.get("content-type") || "text/html; charset=utf-8";
     const buffer = await readResponseWithLimit(response, MAX_PROXY_BYTES);
 
-    if (response.status === 401 || response.status === 403) {
+    if (isHtmlNav && (response.status === 401 || response.status === 403)) {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       res.end(buildExtensionFallbackHtml(finalUrl, `Portal returned HTTP ${response.status} (access restricted for proxy requests).`));
       return;
@@ -308,12 +421,12 @@ export async function proxyTargetUrl({ targetUrl, bridgePath, res }) {
     const lowerCt = contentType.toLowerCase();
     if (lowerCt.includes("text/html")) {
       const htmlText = buffer.toString("utf8");
-      if (/cf-turnstile|g-recaptcha|hcaptcha|verify you are human/i.test(htmlText)) {
+      if (isHtmlNav && /cf-turnstile|g-recaptcha|hcaptcha|verify you are human/i.test(htmlText)) {
         res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
         res.end(buildExtensionFallbackHtml(finalUrl, "Portal requires human verification / CAPTCHA. Complete it directly in your browser tab."));
         return;
       }
-      const transformed = transformProxiedHtml(htmlText, finalUrl, bridgePath);
+      const transformed = transformProxiedHtml(htmlText, finalUrl, bridgePath, proxyOrigin);
       res.writeHead(response.status, {
         "Content-Type": "text/html; charset=utf-8",
         "Cache-Control": "no-store",
@@ -325,10 +438,10 @@ export async function proxyTargetUrl({ targetUrl, bridgePath, res }) {
 
     let outBuffer = buffer;
     if (lowerCt.includes("text/css")) {
-      outBuffer = Buffer.from(rewriteCssUrls(buffer.toString("utf8"), finalUrl), "utf8");
+      outBuffer = Buffer.from(rewriteCssUrls(buffer.toString("utf8"), finalUrl, proxyOrigin), "utf8");
     }
 
-    if (response.status === 200 && outBuffer.length <= 512 * 1024) {
+    if (upperMethod === "GET" && response.status === 200 && buffer.length <= 512 * 1024) {
       if (assetCache.size >= ASSET_CACHE_MAX) {
         const oldest = assetCache.keys().next().value;
         if (oldest !== undefined) assetCache.delete(oldest);
@@ -337,17 +450,22 @@ export async function proxyTargetUrl({ targetUrl, bridgePath, res }) {
         ts: Date.now(),
         status: response.status,
         contentType,
-        buffer: outBuffer,
+        buffer,
       });
     }
 
     res.writeHead(response.status, {
       "Content-Type": contentType,
-      "Cache-Control": "public, max-age=300",
+      "Cache-Control": upperMethod === "GET" ? "public, max-age=300" : "no-store",
       "Access-Control-Allow-Origin": "*",
     });
     res.end(outBuffer);
   } catch (err) {
+    if (!isHtmlNav) {
+      res.writeHead(502, { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*" });
+      res.end(JSON.stringify({ error: err.message }));
+      return;
+    }
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     res.end(buildExtensionFallbackHtml(targetUrl, err.message));
   }

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "functions": {
+    "api/index.mjs": {
+      "maxDuration": 30,
+      "includeFiles": "MorphAI-main/Morph/morph-bridge.js"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index.mjs"
+    },
+    {
+      "source": "/",
+      "destination": "/MorphAI-main/Morph/index.html"
+    },
+    {
+      "source": "/morphweb",
+      "destination": "/MorphAI-main/Morph/morphweb.html"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/MorphAI-main/Morph/$1"
+    }
+  ]
+}

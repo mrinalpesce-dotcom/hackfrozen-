@@ -24,7 +24,9 @@ import {
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const PUBLIC_DIR = path.join(__dirname, "MorphAI-main", "Morph");
+const PUBLIC_DIR = fs.existsSync(path.join(process.cwd(), "MorphAI-main", "Morph"))
+  ? path.join(process.cwd(), "MorphAI-main", "Morph")
+  : path.join(__dirname, "MorphAI-main", "Morph");
 const BRIDGE_PATH = path.join(PUBLIC_DIR, "morph-bridge.js");
 
 initProviderConfig(__dirname);
@@ -57,7 +59,12 @@ function sendError(res, statusCode, message, extra = {}) {
   sendJson(res, statusCode, { error: message, ...extra });
 }
 
-function readJsonBody(req, maxBytes) {
+async function readRawBody(req, maxBytes) {
+  if (req.body !== undefined && req.body !== null) {
+    if (Buffer.isBuffer(req.body)) return req.body;
+    if (typeof req.body === "string") return Buffer.from(req.body, "utf8");
+    return Buffer.from(JSON.stringify(req.body), "utf8");
+  }
   return new Promise((resolve, reject) => {
     const chunks = [];
     let total = 0;
@@ -70,16 +77,22 @@ function readJsonBody(req, maxBytes) {
       }
       chunks.push(chunk);
     });
-    req.on("end", () => {
-      try {
-        const text = Buffer.concat(chunks).toString("utf8");
-        resolve(text ? JSON.parse(text) : {});
-      } catch {
-        reject(new Error("Invalid JSON payload."));
-      }
-    });
+    req.on("end", () => resolve(Buffer.concat(chunks)));
     req.on("error", reject);
   });
+}
+
+async function readJsonBody(req, maxBytes) {
+  if (req.body !== undefined && req.body !== null && typeof req.body === "object" && !Buffer.isBuffer(req.body)) {
+    return req.body;
+  }
+  const raw = await readRawBody(req, maxBytes);
+  try {
+    const text = raw.toString("utf8");
+    return text ? JSON.parse(text) : {};
+  } catch {
+    throw new Error("Invalid JSON payload.");
+  }
 }
 
 function serveStaticFile(reqPath, res) {
@@ -108,7 +121,7 @@ function serveStaticFile(reqPath, res) {
   });
 }
 
-const server = http.createServer(async (req, res) => {
+export async function handleRequest(req, res) {
   if (req.method === "OPTIONS") {
     res.writeHead(204, {
       "Access-Control-Allow-Origin": "*",
@@ -119,7 +132,9 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  const reqUrl = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
+  const proto = String(req.headers["x-forwarded-proto"] || "http").split(",")[0].trim() || "http";
+  const host = req.headers.host || `localhost:${PORT}`;
+  const reqUrl = new URL(req.url || "/", `${proto}://${host}`);
 
   if (req.method === "GET" && reqUrl.pathname === "/api/health") {
     return sendJson(res, 200, { status: "ok", port: PORT, provider: getPublicProviderStatus() });
@@ -171,14 +186,33 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 200, result);
   }
 
-  if (req.method === "GET" && reqUrl.pathname === "/api/proxy") {
+  if ((req.method === "GET" || req.method === "POST") && reqUrl.pathname === "/api/proxy") {
     const targetUrl = reqUrl.searchParams.get("url");
     if (!targetUrl) return sendError(res, 400, "Missing url query parameter.");
-    return proxyTargetUrl({ targetUrl, bridgePath: BRIDGE_PATH, res });
+    let bodyBuffer = null;
+    if (req.method === "POST") {
+      try {
+        bodyBuffer = await readRawBody(req, MAX_CHAT_BYTES);
+      } catch (err) {
+        return sendError(res, 400, err.message);
+      }
+    }
+    const proxyOrigin = `${proto}://${host}`;
+    return proxyTargetUrl({
+      targetUrl,
+      bridgePath: BRIDGE_PATH,
+      res,
+      method: req.method,
+      bodyBuffer,
+      contentTypeHeader: req.headers["content-type"] || "",
+      acceptHeader: req.headers.accept || "",
+      pageOrigin: reqUrl.searchParams.get("origin") || "",
+      proxyOrigin,
+    });
   }
 
   if (req.method === "POST" && reqUrl.pathname === "/api/chat") {
-    const clientIp = req.socket.remoteAddress || "local";
+    const clientIp = req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "local";
     const limit = checkRateLimit(clientIp);
     if (!limit.allowed) {
       return sendError(res, 429, `Rate limit exceeded. Retry in ${limit.retryAfterSec}s.`, {
@@ -251,8 +285,11 @@ const server = http.createServer(async (req, res) => {
   }
 
   sendError(res, 405, "Method not allowed.");
-});
+}
 
-server.listen(PORT, () => {
-  console.log(`Morph AI server running at http://localhost:${PORT}`);
-});
+if (!process.env.VERCEL && !process.env.NETLIFY && !process.env.AWS_LAMBDA_FUNCTION_NAME) {
+  const server = http.createServer(handleRequest);
+  server.listen(PORT, () => {
+    console.log(`Morph AI server running at http://localhost:${PORT}`);
+  });
+}

@@ -1,0 +1,17 @@
+[build]
+  publish = "MorphAI-main/Morph"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  included_files = ["MorphAI-main/Morph/morph-bridge.js"]
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api"
+  status = 200
+
+[[redirects]]
+  from = "/morphweb"
+  to = "/morphweb.html"
+  status = 200
